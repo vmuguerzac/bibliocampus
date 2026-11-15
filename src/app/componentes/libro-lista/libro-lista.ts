@@ -20,6 +20,7 @@ export class LibroLista {
   protected borrador = signal('');
   protected cargando = signal(false);
   protected mensaje = signal<string|null>(null);
+  protected error = signal(false);
 
   constructor() { // lo primero a cargar cuando el componente sea visible
     this.cargar();
@@ -28,9 +29,17 @@ export class LibroLista {
   // Pide los libros al servicio
   private cargar():void {
     this.cargando.set(true);
-    this.libroService.listar(this.terminoBusqueda()).subscribe((librosServicio) => {
-      this.libros.set(librosServicio);
-      this.cargando.set(false);
+    this.error.set(false);
+    this.libroService.listar(this.terminoBusqueda()).subscribe({
+      next: (librosBackend) => {
+        this.libros.set(librosBackend);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.cargando.set(false);
+      },
+      
     });
   }
 
