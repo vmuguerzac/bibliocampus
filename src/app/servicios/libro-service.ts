@@ -10,10 +10,7 @@ import { API_URL } from '../api';
 })
 export class LibroService {
   private http = inject(HttpClient);
-  // Copia del arreglo original de libros
-  private libros:Libro[] = LIBROS.map((l) => ({...l})); 
   
-
   // listar
   listar(terminoBusqueda:string = ''):Observable<Libro[]>{
     const temp = terminoBusqueda.toLowerCase();
@@ -27,14 +24,6 @@ export class LibroService {
 
   obtener(id:number):Observable<Libro> {
     return this.http.get<Libro>(`${API_URL}/libros/${id}`);
-  }
-
-  // descontar copia 
-  descontarCopia(id:number):Observable<void> {
-    this.libros = this.libros.map((l) => 
-        l.id === id?{...l, copiasDisponibles: l.copiasDisponibles - 1}:l,
-    );
-    return of(undefined);
   }
 
 }

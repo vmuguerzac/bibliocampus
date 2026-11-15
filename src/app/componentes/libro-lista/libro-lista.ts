@@ -4,6 +4,7 @@ import { Libro } from '../../modelos/libro';
 import { LIBROS } from '../../data/libros';
 import { LibroService } from '../../servicios/libro-service';
 import { PrestamoService } from '../../servicios/prestamo-service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-libro-lista',
@@ -12,6 +13,7 @@ import { PrestamoService } from '../../servicios/prestamo-service';
   styleUrl: './libro-lista.css',
 })
 export class LibroLista {
+
   private libroService = inject(LibroService); // inyeccion de dependencias
   private prestamoService = inject(PrestamoService);
 
@@ -19,8 +21,8 @@ export class LibroLista {
   protected terminoBusqueda = signal('');
   protected borrador = signal('');
   protected cargando = signal(false);
-  protected mensaje = signal<string|null>(null);
   protected error = signal(false);
+  protected aviso = signal<Aviso|null>(null);
 
   constructor() { // lo primero a cargar cuando el componente sea visible
     this.cargar();
@@ -54,9 +56,22 @@ export class LibroLista {
 
   protected alSolicitar(libro:Libro):void {
     // Actualizar las copias disponibles
-    this.prestamoService.solicitar(libro).subscribe(()=> {
-      this.mensaje.set(`Solicitaste ${libro.titulo}`);
-      this.cargar();
-    })
+    this.prestamoService.solicitar(libro).subscribe({
+      next: () => {
+        this.aviso.set({tipo: 'ok', texto: `Solicitaste «${libro.titulo}».`});
+        this.cargar();
+      },
+      error: (e:HttpErrorResponse) => {
+        this.aviso.set({
+          tipo: 'error', 
+          texto: e.status === 409?'Ya no quedan copias de este libro':'No se pudo registrar el prestamo'
+        })
+      }
+    });
   }
+}
+
+interface Aviso {
+  tipo: 'ok' | 'error';
+  texto:string;
 }
